@@ -10,6 +10,16 @@ class Exercise(db.Model):
     category = db.Column(db.String)
     equipment_needed = db.Column(db.Boolean)
 
+    workout_exercises = db.relationship(
+        "WorkoutExercise", back_populates="exercise", cascade="all, delete-orphan"
+    )
+
+    workouts = db.relationship(
+        "Workout", secondary="workout_exercises", back_populates="exercises", viewonly=True
+    )
+    
+
+
     def __repr__(self):
         return f"<Exercise {self.id}: {self.name}>"
 
@@ -20,6 +30,15 @@ class Workout(db.Model):
     date = db.Column(db.Date)
     duration_minutes = db.Column(db.Integer)
     notes = db.Column(db.Text)
+
+    workout_exercises = db.relationship(
+        "WorkoutExercise", back_populates="workout", cascade="all, delete-orphan"
+    )
+
+    exercises = db.relationship(
+        "Exercise", secondary="workout_exercises", back_populates="workouts", viewonly=True
+    )
+
 
     def __repr__(self):
         return f"<Workout {self.id}: {self.date}>"
@@ -33,6 +52,10 @@ class WorkoutExercise(db.Model):
     reps = db.Column(db.Integer)
     sets = db.Column(db.Integer)
     duration_seconds = db.Column(db.Integer)
+
+    workout = db.relationship("Workout", back_populates="workout_exercises")
+    exercise = db.relationship("Exercise", back_populates="workout_exercises")
+    
 
     def __repr__(self):
         return f"<WorkoutExercise {self.id}>"
