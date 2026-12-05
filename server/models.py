@@ -13,7 +13,7 @@ class Exercise(db.Model):
     workout_exercises = db.relationship(
         "WorkoutExercise", back_populates="exercise", cascade="all, delete-orphan"
     )
-    
+
 
 
     def __repr__(self):
@@ -31,6 +31,10 @@ class Workout(db.Model):
         "WorkoutExercise", back_populates="workout", cascade="all, delete-orphan"
     )
 
+    exercises = db.relationship(
+        "Exercise", secondary="workout_exercises", back_populates="workouts", viewonly=True
+    )
+    
 
     def __repr__(self):
         return f"<Workout {self.id}: {self.date}>"
