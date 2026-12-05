@@ -21,6 +21,11 @@ class Workout(db.Model):
     duration_minutes = db.Column(db.Integer)
     notes = db.Column(db.Text)
 
+    workout_exercises = db.relationship(
+        "WorkoutExercise", back_populates="workout", cascade="all, delete-orphan"
+    )
+
+    
     def __repr__(self):
         return f"<Workout {self.id}: {self.date}>"
 
