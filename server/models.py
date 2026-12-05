@@ -1,9 +1,6 @@
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy.orm import validates
 
 db = SQLAlchemy()
-
-# Define Models here
 
 class Exercise(db.Model):
     __tablename__ = "exercises"
@@ -14,10 +11,7 @@ class Exercise(db.Model):
     equipment_needed = db.Column(db.Boolean)
 
     def __repr__(self):
-        return f"<Exercise {self.id}: {self.name}>
-
-
-
+        return f"<Exercise {self.id}: {self.name}>"
 
 class Workout(db.Model):
     __tablename__ = "workouts"
@@ -29,7 +23,6 @@ class Workout(db.Model):
 
     def __repr__(self):
         return f"<Workout {self.id}: {self.date}>"
-
 
 class WorkoutExercise(db.Model):
     __tablename__ = "workout_exercises"
