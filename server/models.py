@@ -34,6 +34,9 @@ class WorkoutExercise(db.Model):
     sets = db.Column(db.Integer)
     duration_seconds = db.Column(db.Integer)
 
+    workout = db.relationship("Workout", back_populates="workout_exercises")
+    
+
     def __repr__(self):
         return f"<WorkoutExercise {self.id}>"
 
