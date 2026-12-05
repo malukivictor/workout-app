@@ -10,6 +10,12 @@ class Exercise(db.Model):
     category = db.Column(db.String)
     equipment_needed = db.Column(db.Boolean)
 
+    workout_exercises = db.relationship(
+        "WorkoutExercise", back_populates="exercise", cascade="all, delete-orphan"
+    )
+    
+
+
     def __repr__(self):
         return f"<Exercise {self.id}: {self.name}>"
 
@@ -25,7 +31,7 @@ class Workout(db.Model):
         "WorkoutExercise", back_populates="workout", cascade="all, delete-orphan"
     )
 
-    
+
     def __repr__(self):
         return f"<Workout {self.id}: {self.date}>"
 
