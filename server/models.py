@@ -6,7 +6,7 @@ class Exercise(db.Model):
     __tablename__ = "exercises"
 
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String)
+    name = db.Column(db.String, nullable=False)
     category = db.Column(db.String)
     equipment_needed = db.Column(db.Boolean)
 
@@ -23,7 +23,7 @@ class Exercise(db.Model):
 
 class Workout(db.Model):
     __tablename__ = "workouts"
-
+    
     id = db.Column(db.Integer, primary_key=True)
     date = db.Column(db.Date)
     duration_minutes = db.Column(db.Integer)
@@ -35,6 +35,10 @@ class Workout(db.Model):
 
     exercises = db.relationship(
         "Exercise", secondary="workout_exercises", back_populates="workouts", viewonly=True
+    )
+
+    __table_args__ = (
+        db.CheckConstraint("duration_minutes > 0", name="ck_workout_duration_positive"),
     )
 
     def __repr__(self):
@@ -52,6 +56,13 @@ class WorkoutExercise(db.Model):
 
     workout = db.relationship("Workout", back_populates="workout_exercises")
     exercise = db.relationship("Exercise", back_populates="workout_exercises")
+
+    __table_args__ = (
+        db.CheckConstraint("reps > 0", name="ck_workout_exercise_reps_positive"),
+        db.CheckConstraint("sets > 0", name="ck_workout_exercise_sets_positive"),
+    )
+    
+
     
     def __repr__(self):
         return f"<WorkoutExercise {self.id}>"
