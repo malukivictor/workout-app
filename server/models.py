@@ -1,4 +1,5 @@
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.orm import validates
 
 db = SQLAlchemy()
 
@@ -17,6 +18,13 @@ class Exercise(db.Model):
     workouts = db.relationship(
         "Workout", secondary="workout_exercises", back_populates="exercises", viewonly=True
     )
+
+    @validates("name")
+    def validate_name(self, key, value):
+        if not value or not value.strip():
+            raise ValueError("Exercise name cannot be blank.")
+        return value.strip()
+    
 
     def __repr__(self):
         return f"<Exercise {self.id}: {self.name}>"
