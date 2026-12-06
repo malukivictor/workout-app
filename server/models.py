@@ -22,9 +22,8 @@ class Exercise(db.Model):
     @validates("name")
     def validate_name(self, key, value):
         if not value or not value.strip():
-            raise ValueError("Exercise name cannot be blank.")
+            raise ValueError("Exercise name can't be blank.")
         return value.strip()
-
 
     def __repr__(self):
         return f"<Exercise {self.id}: {self.name}>"
@@ -48,9 +47,8 @@ class Workout(db.Model):
     @validates("duration_minutes")
     def validate_duration_minutes(self, key, value):
         if value is None or value <= 0:
-            raise ValueError("Workout duration must be a positive number of minutes.")
+            raise ValueError("Your workout  duration must be a positive in minutes.")
         return value
-    
 
     __table_args__ = (
         db.CheckConstraint("duration_minutes > 0", name="ck_workout_duration_positive"),
@@ -76,9 +74,7 @@ class WorkoutExercise(db.Model):
         db.CheckConstraint("reps > 0", name="ck_workout_exercise_reps_positive"),
         db.CheckConstraint("sets > 0", name="ck_workout_exercise_sets_positive"),
     )
-    
-
-    
+       
     def __repr__(self):
         return f"<WorkoutExercise {self.id}>"
 
