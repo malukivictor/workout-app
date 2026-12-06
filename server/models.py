@@ -24,7 +24,7 @@ class Exercise(db.Model):
         if not value or not value.strip():
             raise ValueError("Exercise name cannot be blank.")
         return value.strip()
-    
+
 
     def __repr__(self):
         return f"<Exercise {self.id}: {self.name}>"
@@ -44,6 +44,13 @@ class Workout(db.Model):
     exercises = db.relationship(
         "Exercise", secondary="workout_exercises", back_populates="workouts", viewonly=True
     )
+
+    @validates("duration_minutes")
+    def validate_duration_minutes(self, key, value):
+        if value is None or value <= 0:
+            raise ValueError("Workout duration must be a positive number of minutes.")
+        return value
+    
 
     __table_args__ = (
         db.CheckConstraint("duration_minutes > 0", name="ck_workout_duration_positive"),
