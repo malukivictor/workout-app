@@ -28,5 +28,21 @@ def create_workout():
 def delete_workout(id):
     return make_response({"message": f"delete workout {id}"}, 200)
 
+@app.route("/exercises", methods=["GET"])
+def get_exercises():
+    return make_response({"message": "list exercises"}, 200)
+
+@app.route("/exercises/<int:id>", methods=["GET"])
+def get_exercise(id):
+    return make_response({"message": f"show exercise {id}"}, 200)
+
+@app.route("/exercises", methods=["POST"])
+def create_exercise():
+    return make_response({"message": "create exercise"}, 201)
+
+@app.route("/exercises/<int:id>", methods=["DELETE"])
+def delete_exercise(id):
+    return make_response({"message": f"delete exercise {id}"}, 200)
+
 if __name__ == "__main__":
     app.run(port=5555, debug=True)
