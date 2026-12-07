@@ -47,7 +47,7 @@ class Workout(db.Model):
     @validates("duration_minutes")
     def validate_duration_minutes(self, key, value):
         if value is None or value <= 0:
-            raise ValueError("Your workout  duration must be a positive in minutes.")
+            raise ValueError("Workout duration must be a positive number of minutes.")
         return value
 
     __table_args__ = (
