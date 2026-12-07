@@ -18,3 +18,11 @@ with app.app_context():
     db.session.add_all([knuckle_pressups, squats, situps, plank, jump_rope])
     db.session.commit()
     print("Exercises created.")
+    
+    upper_body = Workout(date=date(2026, 12, 7), duration_minutes=8, notes="upper body")
+    core_strength = Workout(date=date(2026, 12, 9), duration_minutes=8, notes="core strength")
+    cardio = Workout(date=date(2026, 12, 11), duration_minutes=8, notes="cardio")
+
+    db.session.add_all([upper_body, core_strength, cardio])
+    db.session.commit()
+    print("Workouts created.")
