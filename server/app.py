@@ -44,5 +44,15 @@ def create_exercise():
 def delete_exercise(id):
     return make_response({"message": f"delete exercise {id}"}, 200)
 
+@app.route(
+    "/workouts/<int:workout_id>/exercises/<int:exercise_id>/workout_exercises",
+    methods=["POST"],
+)
+def add_exercise_to_workout(workout_id, exercise_id):
+    return make_response(
+        {"message": f"add exercise {exercise_id} to workout {workout_id}"}, 201
+    )
+
+
 if __name__ == "__main__":
     app.run(port=5555, debug=True)
