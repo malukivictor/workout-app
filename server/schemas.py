@@ -1,0 +1,33 @@
+from marshmallow import Schema, fields
+
+class ExerciseSchema(Schema):
+    id = fields.Int(dump_only=True)
+    name = fields.Str()
+    category = fields.Str()
+    equipment_needed = fields.Bool()
+
+    workouts = fields.List(
+        fields.Nested("WorkoutSchema", exclude=("workout_exercises",)),
+        dump_only=True,
+    )
+
+class WorkoutSchema(Schema):
+    id = fields.Int(dump_only=True)
+    date = fields.Date()
+    duration_minutes = fields.Int()
+    notes = fields.Str()
+
+    workout_exercises = fields.List(
+        fields.Nested("WorkoutExerciseSchema", exclude=("workout_id",)),
+        dump_only=True,
+    )
+
+class WorkoutExerciseSchema(Schema):
+    id = fields.Int(dump_only=True)
+    workout_id = fields.Int()
+    exercise_id = fields.Int()
+    reps = fields.Int()
+    sets = fields.Int()
+    duration_seconds = fields.Int()
+
+    exercise = fields.Nested("ExerciseSchema", exclude=("workouts",), dump_only=True)
