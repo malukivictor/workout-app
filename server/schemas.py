@@ -1,8 +1,8 @@
-from marshmallow import Schema, fields
+from marshmallow import Schema, fields, validate
 
 class ExerciseSchema(Schema):
     id = fields.Int(dump_only=True)
-    name = fields.Str()
+    name = fields.Str(required=True, validate=validate.Length(min=1, max=50))
     category = fields.Str()
     equipment_needed = fields.Bool()
 
