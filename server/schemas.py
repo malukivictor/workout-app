@@ -26,8 +26,8 @@ class WorkoutExerciseSchema(Schema):
     id = fields.Int(dump_only=True)
     workout_id = fields.Int()
     exercise_id = fields.Int()
-    reps = fields.Int()
-    sets = fields.Int()
+    reps = fields.Int(validate=validate.Range(min=1))
+    sets = fields.Int(validate=validate.Range(min=1))
     duration_seconds = fields.Int()
 
     exercise = fields.Nested("ExerciseSchema", exclude=("workouts",), dump_only=True)
