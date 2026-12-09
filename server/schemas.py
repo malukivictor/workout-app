@@ -14,7 +14,7 @@ class ExerciseSchema(Schema):
 class WorkoutSchema(Schema):
     id = fields.Int(dump_only=True)
     date = fields.Date()
-    duration_minutes = fields.Int()
+    duration_minutes = fields.Int(required=True, validate=validate.Range(min=1))
     notes = fields.Str()
 
     workout_exercises = fields.List(
