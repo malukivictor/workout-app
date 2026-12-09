@@ -57,24 +57,60 @@ def get_exercises():
 
 @app.route("/exercises/<int:id>", methods=["GET"])
 def get_exercise(id):
-    return make_response({"message": f"show exercise {id}"}, 200)
+    exercise = db.session.get(Exercise, id)
+    if not exercise:
+        return make_response({"error": "Exercise not found"}, 404)
+    return make_response(ExerciseSchema().dump(exercise), 200)
 
 @app.route("/exercises", methods=["POST"])
 def create_exercise():
-    return make_response({"message": "create exercise"}, 201)
+    try:
+        data = ExerciseSchema().load(request.get_json())
+        exercise = Exercise(**data)
+    except ValidationError as err:
+        return make_response({"errors": err.messages}, 400)
+    except ValueError as err:
+        return make_response({"errors": [str(err)]}, 400)
+
+    db.session.add(exercise)
+    db.session.commit()
+    return make_response(ExerciseSchema().dump(exercise), 201)
 
 @app.route("/exercises/<int:id>", methods=["DELETE"])
 def delete_exercise(id):
-    return make_response({"message": f"delete exercise {id}"}, 200)
+    exercise = db.session.get(Exercise, id)
+    if not exercise:
+        return make_response({"error": "Exercise not found"}, 404)
+
+    db.session.delete(exercise)
+    db.session.commit()
+    return make_response({}, 204)
 
 @app.route(
     "/workouts/<int:workout_id>/exercises/<int:exercise_id>/workout_exercises",
     methods=["POST"],
 )
 def add_exercise_to_workout(workout_id, exercise_id):
-    return make_response(
-        {"message": f"add exercise {exercise_id} to workout {workout_id}"}, 201
-    )
+    workout = db.session.get(Workout, workout_id)
+    exercise = db.session.get(Exercise, exercise_id)
+    if not workout:
+        return make_response({"error": "Workout not found"}, 404)
+    if not exercise:
+        return make_response({"error": "Exercise not found"}, 404)
+
+    try:
+        data = WorkoutExerciseSchema(
+            exclude=("workout_id", "exercise_id")
+        ).load(request.get_json())
+        workout_exercise = WorkoutExercise(
+            workout=workout, exercise=exercise, **data
+        )
+    except ValidationError as err:
+        return make_response({"errors": err.messages}, 400)
+
+    db.session.add(workout_exercise)
+    db.session.commit()
+    return make_response(WorkoutExerciseSchema().dump(workout_exercise), 201)
 
 
 if __name__ == "__main__":
