@@ -1,7 +1,9 @@
-from flask import Flask, make_response
+from flask import Flask, make_response, request
+from marshmallow import ValidationError
 from flask_migrate import Migrate
 
 from models import *
+from schemas import ExerciseSchema, WorkoutSchema, WorkoutExerciseSchema
 
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///app.db"
@@ -14,23 +16,44 @@ db.init_app(app)
 #routes definition here
 @app.route("/workouts", methods=["GET"])
 def get_workouts():
-    return make_response({"message": "list workouts"}, 200)
+    workouts = Workout.query.all()
+    return make_response(WorkoutSchema(many=True, exclude=("workout_exercises",)).dump(workouts), 200)
 
 @app.route("/workouts/<int:id>", methods=["GET"])
 def get_workout(id):
-    return make_response({"message": f"show workout {id}"}, 200)
+    workout = db.session.get(Workout, id)
+    if not workout:
+        return make_response({"error": "Workout not found"}, 404)
+    return make_response(WorkoutSchema().dump(workout), 200)
 
 @app.route("/workouts", methods=["POST"])
 def create_workout():
-    return make_response({"message": "create workout"}, 201)
+    try:
+        data = WorkoutSchema().load(request.get_json())
+        workout = Workout(**data)
+    except ValidationError as err:
+        return make_response({"errors": err.messages}, 400)
+    except ValueError as err:
+        return make_response({"errors": [str(err)]}, 400)
+
+    db.session.add(workout)
+    db.session.commit()
+    return make_response(WorkoutSchema().dump(workout), 201)
 
 @app.route("/workouts/<int:id>", methods=["DELETE"])
 def delete_workout(id):
-    return make_response({"message": f"delete workout {id}"}, 200)
+    workout = db.session.get(Workout, id)
+    if not workout:
+        return make_response({"error": "Workout not found"}, 404)
+
+    db.session.delete(workout)
+    db.session.commit()
+    return make_response({}, 204)
 
 @app.route("/exercises", methods=["GET"])
 def get_exercises():
-    return make_response({"message": "list exercises"}, 200)
+    exercises = Exercise.query.all()
+    return make_response(ExerciseSchema(many=True, exclude=("workouts",)).dump(exercises), 200)
 
 @app.route("/exercises/<int:id>", methods=["GET"])
 def get_exercise(id):
