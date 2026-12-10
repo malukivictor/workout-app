@@ -2,7 +2,7 @@ from flask import Flask, make_response, request
 from marshmallow import ValidationError
 from flask_migrate import Migrate
 
-from models import *
+from models import db, Exercise, Workout, WorkoutExercise
 from schemas import ExerciseSchema, WorkoutSchema, WorkoutExerciseSchema
 
 app = Flask(__name__)
